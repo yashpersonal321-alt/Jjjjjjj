@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>JARVIS OS | BOSS YASH RAWAT</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        /* --- JARVIS UI DESIGN SYSTEM --- */
+        :root {
+            --neon: #00f2ff;
+            --blue: #0055ff;
+            --dark: #010a15;
+            --red: #ff2a2a;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+
+        body {
+            background: var(--dark);
+            background-image: radial-gradient(circle at center, #02162b 0%, #010a15 100%);
+            color: var(--neon);
+            font-family: 'Share Tech Mono', monospace;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- HEADER & STATUS BAR --- */
+        header {
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--blue);
+            background: rgba(0,0,0,0.3);
+            box-shadow: 0 4px 15px rgba(0, 85, 255, 0.2);
+        }
+
+        .sys-st { font-size: 11px; letter-spacing: 2px; line-height: 1.5; }
+        .boss-tag { text-align: right; font-family: 'Orbitron'; font-weight: 900; color: #fff; text-shadow: 0 0 10px var(--neon); }
+
+        /* --- CENTER HUD (ARC REACTOR) --- */
+        .main-container {
+            flex: 1; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; position: relative;
+        }
+
+        .reactor-box {
+            position: relative; width: 220px; height: 220px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; margin-bottom: 25px;
+        }
+
+        .ring { position: absolute; border-radius: 50%; border: 2px solid transparent; }
+        .r1 { width: 100%; height: 100%; border-top-color: var(--neon); border-bottom-color: var(--neon); animation: spin 4s linear infinite; }
+        .r2 { width: 80%; height: 80%; border-left-color: var(--blue); border-right-color: var(--blue); animation: spin-rev 6s linear infinite; }
+        .r3 { width: 60%; height: 60%; border: 1px dashed #fff; opacity: 0.5; animation: spin 10s linear infinite; }
+
+        .core {
+            width: 90px; height: 90px;
+            background: radial-gradient(circle, #fff, var(--neon), var(--blue));
+            border-radius: 50%; box-shadow: 0 0 50px var(--neon);
+            display: flex; align-items: center; justify-content: center; text-align: center;
+            color: #000; font-family: 'Orbitron'; font-weight: bold; font-size: 11px;
+            z-index: 10; transition: 0.3s; line-height: 1.3;
+        }
+
+        /* --- TERMINAL DISPLAY --- */
+        .terminal {
+            width: 90%; max-width: 500px; height: 180px;
+            background: rgba(0,0,0,0.7); border: 1px solid var(--blue);
+            padding: 15px; overflow-y: auto; font-size: 13px;
+            border-radius: 5px; box-shadow: inset 0 0 15px rgba(0, 242, 255, 0.1);
+        }
+
+        .log-jarvis { color: var(--neon); margin-bottom: 8px; border-left: 2px solid var(--neon); padding-left: 8px; }
+        .log-user { color: #fff; margin-bottom: 8px; opacity: 0.9; font-style: italic; }
+        .log-system { color: #ffeb3b; margin-bottom: 8px; font-weight: bold; font-family: 'Orbitron'; font-size: 11px;}
+
+        /* --- SMART OVERRIDE BUTTON --- */
+        #action-btn {
+            display: none; padding: 15px 30px; background: var(--red); color: #fff;
+            font-family: 'Orbitron'; font-weight: bold; border: 2px solid #fff; border-radius: 5px;
+            box-shadow: 0 0 20px var(--red); animation: pulse 1s infinite; margin-bottom: 15px; 
+            width: 80%; max-width: 300px; text-align: center; cursor: pointer; letter-spacing: 1px;
+        }
+
+        /* --- SECURE SETTINGS MENU --- */
+        .settings-trigger { position: absolute; top: 15px; right: 15px; font-size: 26px; cursor: pointer; z-index: 100; color: var(--neon); }
+        #settings-menu {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95); z-index: 1000; flex-direction: column; align-items: center; justify-content: center;
+        }
+        #settings-menu input { padding: 12px; width: 80%; max-width: 350px; background: #000; border: 1px solid var(--neon); color: #fff; margin: 15px 0; border-radius: 5px; font-family: monospace;}
+        .btn-secure { padding: 12px 25px; background: var(--neon); border:none; color: #000; font-family: 'Orbitron'; font-weight: bold; border-radius: 5px; cursor: pointer; width: 80%; max-width: 350px;}
+
+        /* --- ANIMATIONS --- */
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        @keyframes spin-rev { 100% { transform: rotate(-360deg); } }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--neon); }
+    </style>
+</head>
+<body>
+
+    <div class="settings-trigger" onclick="toggleMenu()">⋮</div>
+    <div id="settings-menu">
+        <h2 style="font-family: 'Orbitron'; color: var(--neon); text-shadow: 0 0 10px var(--neon); margin-bottom: 10px;">NEURAL LINK</h2>
+        <div style="color: #aaa; font-size: 12px; margin-bottom: 10px;">Enter OpenRouter API Key</div>
+        <input type="password" id="api-key" placeholder="sk-or-v1-...">
+        <button class="btn-secure" onclick="saveKey()">AUTHENTICATE</button>
+        <button onclick="toggleMenu()" style="margin-top: 15px; background: transparent; color: #fff; border: 1px solid #fff; padding: 10px 20px; cursor: pointer; border-radius: 5px; width: 80%; max-width: 350px;">CLOSE</button>
+    </div>
+
+    <header>
+        <div class="sys-st">
+            <div style="color: #fff; font-weight: bold;">SYSTEM: ONLINE</div>
+            <div id="batt" style="color: var(--neon);">BATT: SCANNING...</div>
+            <div id="clock" style="color: #aaa;">00:00:00</div>
+        </div>
+        <div class="boss-tag">
+            YASH RAWAT
+            <div style="font-size: 9px; letter-spacing: 2px; color: var(--neon);">MASTER PROTOCOL</div>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <div class="reactor-box" onclick="startRecognition()">
+            <div class="ring r1"></div>
+            <div class="ring r2"></div>
+            <div class="ring r3"></div>
+            <div class="core" id="status-text">TAP TO<br>START</div>
+        </div>
+
+        <button id="action-btn" onclick="executePending()">EXECUTE ACTION</button>
+
+        <div class="terminal" id="terminal">
+            <div class="log-system">[SYSTEM BOOT SEQUENCE INITIATED]</div>
+            <div class="log-jarvis">> Welcome back, Boss Yash Rawat.</div>
+            <div class="log-jarvis">> Awaiting voice input...</div>
+        </div>
+    </div>
+
+    <script>
+        const BOSS = "Yash Rawat";
+        let recognition;
+        let pendingAction = "";
+
+        // --- 1. SENSORS (CLOCK & BATTERY) ---
+        setInterval(() => {
+            document.getElementById('clock').innerText = new Date().toLocaleTimeString('en-US', { hour12: false });
+        }, 1000);
+
+        try {
+            navigator.getBattery().then(b => {
+                const update = () => document.getElementById('batt').innerText = `BATT: ${Math.round(b.level * 100)}%`;
+                update(); b.onlevelchange = update;
+            });
+        } catch(e) { document.getElementById('batt').innerText = "BATT: N/A"; }
+
+        // --- 2. UI & TERMINAL CONTROLS ---
+        function log(text, type) {
+            const div = document.createElement('div');
+            if(type === 'user') div.className = 'log-user';
+            else if(type === 'system') div.className = 'log-system';
+            else div.className = 'log-jarvis';
+            
+            div.innerText = (type === 'user' ? 'YASH: ' : (type === 'system' ? '' : 'JARVIS: ')) + text;
+            const t = document.getElementById('terminal');
+            t.appendChild(div); t.scrollTop = t.scrollHeight;
+        }
+
+        function toggleMenu() {
+            const m = document.getElementById('settings-menu');
+            m.style.display = m.style.display === 'flex' ? 'none' : 'flex';
+        }
+
+        function saveKey() {
+            localStorage.setItem('jarvis_master_key', document.getElementById('api-key').value);
+            toggleMenu(); 
+            log("[SECURITY] Neural Link Key Updated.", "system");
+            speak("Security credentials updated, Boss.");
+        }
+        
+        window.onload = () => { document.getElementById('api-key').value = localStorage.getItem('jarvis_master_key') || ""; }
+
+        // --- 3. VOICE ENGINE (TTS) ---
+        function speak(text) {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = text.match(/[अ-ह]/) ? 'hi-IN' : 'en-US';
+            u.rate = 1.05; 
+            u.pitch = 0.9; // Slightly deeper voice
+            window.speechSynthesis.speak(u);
+        }
+
+        // --- 4. SPEECH RECOGNITION (STT) ---
+        function startRecognition() {
+            const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if(!Speech) {
+                log("[ERROR] Voice Recognition not supported.", "system");
+                speak("Sir, please use Google Chrome for voice features.");
+                return;
+            }
+
+            recognition = new Speech();
+            recognition.lang = 'hi-IN'; // Multi-language
+            recognition.interimResults = false;
+
+            recognition.onstart = () => {
+                document.getElementById('status-text').innerHTML = "LISTENING<br>...";
+                document.getElementById('status-text').style.color = "var(--red)";
+                document.querySelector('.core').style.boxShadow = "0 0 60px var(--red)";
+                document.getElementById('action-btn').style.display = "none";
+            };
+
+            recognition.onresult = async (e) => {
+                const cmd = e.results[0][0].transcript.toLowerCase();
+                log(cmd, "user");
+                processCommand(cmd);
+            };
+
+            recognition.onend = () => {
+                document.getElementById('status-text').innerHTML = "TAP TO<br>START";
+                document.getElementById('status-text').style.color = "#000";
+                document.querySelector('.core').style.boxShadow = "0 0 50px var(--neon)";
+            };
+
+            recognition.start();
+        }
+
+        // --- 5. THE BRAIN (COMMAND PROCESSOR) ---
+        function processCommand(cmd) {
+            
+            // --- A. MASTER PROTOCOL (सब कुछ ऑन) ---
+            if(cmd.includes("सब कुछ ऑन") || cmd.includes("turn everything on") || cmd.includes("activate protocol") || cmd.includes("मास्टर प्रोटोकॉल")) {
+                speak("Initiating Master Protocol, Boss Yash. Activating all systems.");
+                log("Initiating Master Protocol...", "jarvis");
+
+                setTimeout(() => {
+                    log("[SYSTEM] Power Grid: 100% ONLINE", "system");
+                    document.getElementById('status-text').style.color = "var(--neon)";
+                }, 1000);
+
+                setTimeout(() => {
+                    log("[SYSTEM] Security Systems: ACTIVE", "system");
+                    document.getElementById('status-text').innerHTML = "SYSTEM<br>ACTIVE";
+                }, 2000);
+
+                setTimeout(() => {
+                    let timeNow = new Date().toLocaleTimeString('en-US', { hour12: false });
+                    let battLevel = document.getElementById('batt').innerText;
+                    let finalMsg = `All systems are now online. Current time is ${timeNow}. ${battLevel}. What is our first target, Sir?`;
+                    
+                    log(finalMsg, "jarvis");
+                    speak(finalMsg); 
+                }, 3500);
+                return;
+            }
+
+            // --- B. FAST LOCAL RESPONSES ---
+            if(cmd === "hello" || cmd.includes("नमस्ते") || cmd.includes("हेलो")) {
+                let msg = `Hello Boss ${BOSS}, I am ready for your commands.`;
+                log(msg, "jarvis"); speak(msg); return;
+            }
+            if(cmd.includes("who am i") || cmd.includes("मेरा नाम क्या है") || cmd.includes("who is the boss")) {
+                let msg = `You are ${BOSS}, my creator and the boss of this entire system.`;
+                log(msg, "jarvis"); speak(msg); return;
+            }
+            if(cmd.includes("time") || cmd.includes("समय")) {
+                let msg = `Sir, the current time is ${new Date().toLocaleTimeString('en-US', { hour12: false })}`;
+                log(msg, "jarvis"); speak(msg); return;
+            }
+
+            // --- C. UNIVERSAL APP OPENER ---
+            if(cmd.includes("youtube") || cmd.includes("यूट्यूब")) {
+                handleAction("intent://www.youtube.com#Intent;package=com.google.android.youtube;scheme=https;end", "YouTube"); return;
+            } 
+            if(cmd.includes("whatsapp") || cmd.includes("व्हाट्सएप")) {
+                handleAction("intent://send#Intent;package=com.whatsapp;scheme=whatsapp;end", "WhatsApp"); return;
+            }
+            if(cmd.includes("facebook") || cmd.includes("फेसबुक")) {
+                handleAction("intent://#Intent;package=com.facebook.katana;scheme=fb;end", "Facebook"); return;
+            }
+            if(cmd.includes("instagram") || cmd.includes("इंस्टाग्राम")) {
+                handleAction("intent://instagram.com#Intent;package=com.instagram.android;scheme=https;end", "Instagram"); return;
+            }
+            if(cmd.includes("camera") || cmd.includes("कैमरा")) {
+                handleAction("intent:#Intent;action=android.media.action.IMAGE_CAPTURE;end", "Camera"); return;
+            }
+
+            // --- D. SMART SEARCH ENGINE ---
+            if(cmd.includes("search") || cmd.includes("सर्च") || cmd.includes("ढूंढो")) {
+                let query = cmd.replace("search", "").replace("सर्च", "").replace("करो", "").replace("ढूंढो", "").replace("google on", "").trim();
+                handleAction(`https://www.google.com/search?q=${encodeURIComponent(query)}`, `Google Search: ${query}`);
+                return;
+            }
+
+            // --- E. CLOUD AI (OpenRouter) ---
+            fetchAI(cmd);
+        }
+
+        // --- 6. ACTION EXECUTOR ---
+        function handleAction(url, name) {
+            let msg = `Accessing ${name}, Sir.`;
+            log(msg, "jarvis"); speak(msg);
+            
+            pendingAction = url;
+            try { window.location.href = url; } catch(e) { console.log("Direct intent blocked."); }
+            
+            const btn = document.getElementById('action-btn');
+            btn.style.display = "block";
+            btn.innerText = `EXECUTE ${name.toUpperCase()}`;
+        }
+
+        function executePending() {
+            if(pendingAction) window.location.assign(pendingAction);
+            document.getElementById('action-btn').style.display = "none";
+            log("[SYSTEM] Action Override Executed.", "system");
+        }
+
+        // --- 7. NEURAL NETWORK CONNECTION ---
+        async function fetchAI(q) {
+            const key = localStorage.getItem('jarvis_master_key');
+            if(!key) {
+                let msg = "Boss, Neural Link API key is missing. Please authenticate via the settings menu.";
+                log(msg, "jarvis"); speak(msg); return;
+            }
+            
+            log("[SYSTEM] Establishing Neural Link...", "system");
+            document.getElementById('status-text').innerHTML = "THINKING";
+
+            try {
+                const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+                    method: "POST",
+                    headers: {"Authorization": `Bearer ${key}`, "Content-Type": "application/json"},
+                    body: JSON.stringify({
+                        model: "google/gemini-2.0-flash-001",
+                        messages: [
+                            {role: "system", content: `You are JARVIS. Your creator and boss is ${BOSS}. Answer very smartly, logically, and briefly in Hindi or English.`}, 
+                            {role: "user", content: q}
+                        ]
+                    })
+                });
+                
+                if (!r.ok) throw new Error("API Failure");
+
+                const d = await r.json();
+                const reply = d.choices[0].message.content;
+                
+                log(reply, "jarvis"); 
+                speak(reply);
+
+            } catch(e) { 
+                let err = "Sir, neural link to the cloud has failed. Please check internet protocol or API key.";
+                log("[ERROR] Neural Link Failed", "system"); 
+                speak(err);
+            }
+        }
+    </script>
+</body>
+  </html>
+  
